@@ -1,6 +1,7 @@
 import sqlite3
 from pathlib import Path
 from schemas import RoundCreate, RoundResponse
+from datetime import date
 
 DATABASE_PATH = Path(__file__).resolve().parent / "golf.db"
 
@@ -115,6 +116,69 @@ def delete_round(round_id: int) -> bool:
     except Exception:
         connect.rollback()
         raise
+    finally:
+        connect.close()
+
+# Build query for the specified filter
+def build_filtered_rounds_query(course_name: str | None = None, start_date: date | None = None, 
+                                end_date: date | None = None, last_n: int | None = None ) -> tuple[str, list[str | int]]:
+    query = """SELECT * FROM rounds"""
+    conditions = []
+    params = []
+    if course_name is not None:
+        conditions.append("course_name = ?")
+        params.append(course_name)
+    if start_date is not None:
+        conditions.append("date >= ?")
+        params.append(start_date.isoformat())
+    if end_date is not None:
+        conditions.append("date <= ?")
+        params.append(end_date.isoformat())
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
+    query += " ORDER BY date DESC, id DESC "
+    if last_n is not None:
+        query += "Limit ?"
+        params.append(last_n)
+    return (query, params)
+
+# Returns rounds in date order
+def get_historical_rounds(course_name: str | None = None, start_date: date | None = None,
+                            end_date: date | None = None, last_n: int | None = None) -> list[RoundResponse]:
+    connect = get_connection()
+    try:
+        cursor = connect.cursor()
+        (query, params) = build_filtered_rounds_query(course_name, start_date, end_date, last_n)
+        cursor.execute(query, params)
+        rows = cursor.fetchall()
+        all_rounds = [RoundResponse(**dict(row)) for row in rows]
+        return all_rounds[::-1]
+    finally:
+        connect.close()
+
+# Returns aggregated data
+def get_performance_statistics(course_name: str | None = None, start_date: date | None = None,
+                                end_date: date | None = None, last_n: int | None = None) -> dict[str, int | float | None]:
+    connect = get_connection()
+    try:
+        cursor = connect.cursor()
+        (query, params) = build_filtered_rounds_query(course_name, start_date, end_date, last_n)
+        aggregated_query = f"""SELECT COUNT(*) AS round_count, AVG(score) AS scoring_average,
+                        MIN(score) AS best_score,
+                        MAX(score) AS worst_score,
+                        (MAX(score) - MIN(score)) AS score_range,
+                        AVG(score - par) AS average_score_to_par,
+                        AVG(putts) AS average_putts,
+                        AVG(penalty_strokes) AS average_penalties,
+                        SUM(gir) AS total_gir,
+                        SUM(fairway_hit) AS total_fairway_hit,
+                        SUM(fairways_possible) AS total_fairways_possible,
+                        100.0 * SUM(gir) / NULLIF((18 * COUNT(*)), 0) AS gir_percentage,
+                        100.0 * SUM(fairway_hit) / NULLIF(SUM(fairways_possible), 0) AS fairway_percentage
+                    FROM ({query}) AS filtered_rounds """
+        cursor.execute(aggregated_query, params)
+        result = cursor.fetchone()
+        return dict(result)
     finally:
         connect.close()
 

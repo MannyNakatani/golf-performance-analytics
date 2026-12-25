@@ -1,13 +1,13 @@
 from pathlib import Path
-from fastapi import FastAPI, Response, HTTPException
+from fastapi import FastAPI, Response, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-#from analytics import summarize_scores
-#from schemas import ScoreSummaryRequest, ScoreSummaryResponse
-from schemas import HealthResponse, RoundCreate, RoundResponse
+from schemas import HealthResponse, RoundCreate, RoundResponse, PerformanceSummaryResponse, PerformanceTrendPoint
 import database
 from contextlib import asynccontextmanager
+import analytics
+from datetime import date
+from typing import Annotated
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -35,6 +35,14 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_methods=["GET", "POST", "PUT", "DELETE"],
 )
+
+def validate_date_range(start_date: date | None, end_date: date | None) -> None:
+    if start_date is not None and end_date is not None:
+        if end_date < start_date:
+            raise HTTPException(
+                status_code = 422,
+                detail = "End date cannot be before start date."
+            )
 
 @app.get("/api/v1/health", response_model=HealthResponse, tags=["system"])
 def get_health() -> HealthResponse:
@@ -69,24 +77,14 @@ def delete_round(round_id: int) -> Response:
         raise HTTPException(status_code=404, detail="Round not found")
     return Response(status_code=204)
 
-# @app.post(
-#     "/api/v1/analytics/score-summary",
-#     response_model=ScoreSummaryResponse,
-#     tags=["analytics"],
-#     summary="Summarize golf scores",
-#     description=(
-#         "Calculate the round count, scoring average rounded to two decimal places "
-#         "using ties-to-even rounding, best score, worst score, and score range "
-#         "for 1 to 100 positive integer scores. Scores are processed in memory."
-#     ),
-# )
-# async def get_score_summary(request: ScoreSummaryRequest) -> Response:
-#     summary = summarize_scores(request.scores)
-#     # Pydantic encodes Decimal as a string. Write the average as a JSON number
-#     # directly to preserve its precision without converting to float.
-#     other_fields = summary.model_dump_json(exclude={"scoring_average"})
-#     average = format(summary.scoring_average, "f").rstrip("0").rstrip(".")
-#     return Response(
-#         content=f'{other_fields[:-1]},"scoring_average":{average}',
-#         media_type="application/json",
-#     )
+@app.get("/api/v1/analytics/summary", response_model=PerformanceSummaryResponse, tags=["analytics"], status_code=200)
+def get_filtered_summary(course_name: Annotated[str | None, Query(min_length=1)] = None, start_date: date | None = None,
+                            end_date: date | None = None, last_n: Annotated[int | None, Query(gt=0)] = None) -> PerformanceSummaryResponse:
+    validate_date_range(start_date, end_date)
+    return analytics.get_performance_summary(course_name, start_date, end_date, last_n)
+
+@app.get("/api/v1/analytics/trends", response_model=list[PerformanceTrendPoint], tags=["analytics"], status_code=200)
+def get_trends(course_name: Annotated[str | None, Query(min_length=1)] = None, start_date: date | None = None,
+                            end_date: date | None = None, last_n: Annotated[int | None, Query(gt=0)] = None) -> list[PerformanceTrendPoint]:
+    validate_date_range(start_date, end_date)
+    return analytics.get_performance_trends(course_name, start_date, end_date, last_n)

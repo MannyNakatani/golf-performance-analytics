@@ -1,12 +1,13 @@
-from decimal import Decimal
 from typing import Annotated, Literal, Self
 from datetime import date
-from pydantic import BaseModel, Field, WithJsonSchema, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 Holes = Annotated[int, Field(strict=True, ge=0, le=18)]
 PositiveInt = Annotated[int, Field(strict=True, gt=0)]
 UnsignedInt = Annotated[int, Field(strict=True, ge=0)]
 Name = Annotated[str, Field(min_length=1)]
+UnsignedFloat = Annotated[float, Field(strict=True, ge=0)]
+Percentage = Annotated[float, Field(strict=True, ge=0, le=100)]
 
 class HealthResponse(BaseModel):
     status: Literal["healthy"]
@@ -32,12 +33,30 @@ class RoundCreate(BaseModel):
 class RoundResponse(RoundCreate):
     id: int
 
-class ScoreSummaryRequest(BaseModel):
-    scores: list[PositiveInt] = Field(min_length=1, max_length=100)
-
-class ScoreSummaryResponse(BaseModel):
+class PerformanceSummaryResponse(BaseModel):
     round_count: UnsignedInt
-    scoring_average: Annotated[Decimal, WithJsonSchema({"type": "number"})]
-    best_score: PositiveInt
-    worst_score: PositiveInt
-    score_range: UnsignedInt
+    scoring_average: UnsignedFloat | None
+    best_score: PositiveInt | None
+    worst_score: PositiveInt | None
+    score_range: UnsignedInt | None
+    average_score_to_par: float | None
+    average_putts: UnsignedFloat | None
+    average_penalties: UnsignedFloat | None
+    total_gir: UnsignedInt | None
+    total_fairway_hit: UnsignedInt | None
+    total_fairways_possible: UnsignedInt | None
+    gir_percentage: Percentage | None
+    fairway_percentage: Percentage | None
+
+class PerformanceTrendPoint(BaseModel):
+    round_id : PositiveInt
+    date: date
+    course_name: Name
+    score: PositiveInt
+    score_to_par: int
+    putts: UnsignedInt
+    gir_percentage: Percentage
+    fairway_percentage: Percentage | None
+    penalty_strokes: UnsignedInt
+    rolling_scoring_average: UnsignedFloat
+    cumulative_scoring_average: UnsignedFloat

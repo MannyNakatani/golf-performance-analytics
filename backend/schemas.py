@@ -60,3 +60,30 @@ class PerformanceTrendPoint(BaseModel):
     penalty_strokes: UnsignedInt
     rolling_scoring_average: UnsignedFloat
     cumulative_scoring_average: UnsignedFloat
+
+
+PracticeMetric = Literal["gir_percentage", "fairway_percentage", "putts", "penalty_strokes"]
+
+
+class MetricComparison(BaseModel):
+    metric: PracticeMetric | Literal["score_to_par"]
+    previous: float | None
+    latest: float | None
+    difference: float | None
+
+
+class CorrelationResult(BaseModel):
+    metric: PracticeMetric
+    observations: UnsignedInt
+    coefficient: Annotated[float, Field(ge=-1, le=1)] | None
+    status: Literal["available", "insufficient_data", "constant", "undefined"]
+
+
+class InsightsResponse(BaseModel):
+    round_count: UnsignedInt
+    comparison_status: Literal["available", "insufficient_data"]
+    comparisons: list[MetricComparison]
+    correlations: list[CorrelationResult]
+    recommendations: list[str]
+    message: str | None
+    methodology: str

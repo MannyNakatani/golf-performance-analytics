@@ -6,6 +6,8 @@ from schemas import HealthResponse, RoundCreate, RoundResponse, PerformanceSumma
 import database
 from contextlib import asynccontextmanager
 import analytics
+import insights
+from schemas import InsightsResponse
 from datetime import date
 from typing import Annotated
 
@@ -88,3 +90,8 @@ def get_trends(course_name: Annotated[str | None, Query(min_length=1)] = None, s
                             end_date: date | None = None, last_n: Annotated[int | None, Query(gt=0)] = None) -> list[PerformanceTrendPoint]:
     validate_date_range(start_date, end_date)
     return analytics.get_performance_trends(course_name, start_date, end_date, last_n)
+
+
+@app.get("/api/v1/analytics/insights", response_model=InsightsResponse, tags=["analytics"])
+def get_insights() -> InsightsResponse:
+    return insights.analyze(database.get_historical_rounds())

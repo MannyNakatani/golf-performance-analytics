@@ -17,7 +17,7 @@ dependencies = [
 dev = ["httpx>=0.28,<1", "pytest>=8,<10"]
 
 [tool.setuptools]
-py-modules = ["main", "schemas", "analytics"]
+py-modules = ["main", "schemas", "analytics", "database", "insights"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

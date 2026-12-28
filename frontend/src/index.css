@@ -1,17 +1,33 @@
 @import "tailwindcss";
 
-body {
-  background: #f4f3eb;
-  color: #193729;
+@layer base {
+  body {
+    background: #f5f6f0;
+    color: #183b30;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h2 { @apply text-xl font-semibold tracking-tight; }
+  button { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-default; }
+  label { @apply block min-w-0 text-sm font-medium; }
+  input, select {
+    @apply mt-1.5 block h-11 w-full min-w-0 rounded-lg border border-[#d5dfd8] bg-white px-3 text-base font-normal sm:text-sm;
+  }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-emerald-500; }
+  th, td { @apply px-3 py-3; }
+  th { @apply bg-[#f3f6f2] text-xs font-semibold text-[#496358]; }
+  td { overflow-wrap: anywhere; min-width: 65px; }
+  td:nth-child(2) { min-width: 140px; }
+  [role="alert"] { @apply rounded-lg bg-red-50 p-4 text-sm text-red-800; }
 }
 
-.course-lines {
-  background:
-    linear-gradient(90deg, #153829 20%, transparent 85%),
-    repeating-radial-gradient(
-      ellipse 42% 60% at 88% 74%,
-      transparent 0 17px,
-      #b4ce9f44 18px 19px,
-      transparent 20px 32px
-    );
+@layer components {
+  .panel {
+    @apply min-w-0 rounded-2xl border border-[#dfe6dd] bg-white p-4 shadow-xs sm:p-5;
+  }
+  .featured { @apply border-[#16583f] bg-[#16583f] text-white; }
+  .featured svg { @apply text-lime-200; }
+  .primary, .secondary { @apply min-h-11 whitespace-nowrap px-4 text-sm font-semibold disabled:opacity-60; }
+  .primary { @apply bg-[#166044] text-white hover:bg-[#104630]; }
+  .secondary { @apply border border-[#d5dfd8] bg-white hover:bg-green-50; }
 }

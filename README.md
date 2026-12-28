@@ -18,25 +18,25 @@ The project combines my background in competitive golf with my interest in softw
 
 Track key performance indicators, visualize scoring trends, and filter historical performance.
 
-<!-- Insert dashboard screenshot here -->
+<img width="947" height="497" alt="dashboard" src="https://github.com/user-attachments/assets/46c4b98d-1277-4d41-9d51-a317e210ed5c" />
 
 ### Round History
 
 View, edit, and delete previously recorded golf rounds.
 
-<!-- Insert round history screenshot here -->
+<img width="944" height="497" alt="round_history" src="https://github.com/user-attachments/assets/0caa8bfd-cba0-4811-847b-51093691343f" />
 
 ### Log Round
 
 Record golf performance statistics through a validated submission form.
 
-<!-- Insert log round screenshot here -->
+<img width="944" height="496" alt="log_round" src="https://github.com/user-attachments/assets/f23cd2fc-2f0e-47fb-a15c-55fcc6307c5f" />
 
 ### Performance Insights
 
 Explore statistical relationships, recent performance changes, and personalized practice recommendations.
 
-<!-- Insert performance insights screenshot here -->
+<img width="947" height="498" alt="insights" src="https://github.com/user-attachments/assets/a2141d38-ae94-4382-89cf-02c31c9045c4" />
 
 ## Core Features
 

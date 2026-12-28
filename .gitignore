@@ -16,5 +16,19 @@ pytest-cache-files-*/
 *.tsbuildinfo
 .coverage
 coverage/
-golf.db
+# Local SQLite databases and transaction files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Local tooling and OS metadata
+.ruff_cache/
+.mypy_cache/
+.vite/
+*.log
+.DS_Store
+Thumbs.db
 

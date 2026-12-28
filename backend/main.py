@@ -1,6 +1,8 @@
 from pathlib import Path
 from fastapi import FastAPI, Response, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from schemas import HealthResponse, RoundCreate, RoundResponse, PerformanceSummaryResponse, PerformanceTrendPoint
 import database
@@ -95,3 +97,22 @@ def get_trends(course_name: Annotated[str | None, Query(min_length=1)] = None, s
 @app.get("/api/v1/analytics/insights", response_model=InsightsResponse, tags=["analytics"])
 def get_insights() -> InsightsResponse:
     return insights.analyze(database.get_historical_rounds())
+
+
+FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+ASSETS = FRONTEND_DIST / "assets"
+
+ASSETS_AVAILABLE = ASSETS.is_dir()
+if ASSETS_AVAILABLE:
+    app.mount("/assets", StaticFiles(directory=ASSETS), name="assets")
+
+
+@app.get("/", include_in_schema=False)
+def frontend() -> FileResponse:
+    index = FRONTEND_DIST / "index.html"
+    if not ASSETS_AVAILABLE or not index.is_file() or not ASSETS.is_dir():
+        raise HTTPException(
+            status_code=503,
+            detail="Frontend unavailable. Run npm run build in frontend/ and restart the server. API docs are at /docs.",
+        )
+    return FileResponse(index, headers={"Cache-Control": "no-cache"})

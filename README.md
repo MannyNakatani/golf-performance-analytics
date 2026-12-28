@@ -1,259 +1,474 @@
 # Golf Performance Analytics
 
-A local web app for golfers who track 18-hole rounds. Log a scorecard, explore scoring trends by course and date, and use recent changes in your game to plan practice.
+A full-stack golf performance analytics application designed to help competitive golfers track historical performance, identify statistical trends, and make data-informed practice decisions.
 
-## Why track more than the score?
+Built with React, TypeScript, Python, FastAPI, and SQLite.
 
-Two rounds of 85 can tell different stories. One might include several penalties, while another might involve more putts. Recording those counts alongside fairways and greens gives recreational golfers a way to compare rounds and decide what to investigate next.
+## Overview
 
-The app uses descriptive statistics and rule-based practice suggestions. It has no trained machine learning model and makes no score predictions.
+Competitive golfers collect performance statistics but often lack the tools to translate those numbers into actionable insights.
 
-## Features and screenshots
+Golf Performance Analytics addresses this problem by combining round management, interactive data visualization, statistical analysis, and personalized practice recommendations in a centralized application.
 
-| Page | What you can do | Screenshot |
-| --- | --- | --- |
-| Dashboard | Filter by course, date range and recent round count. Compare summary statistics with scoring trends. | _Dashboard screenshot pending_ |
-| Round History | Review saved rounds, correct entries or delete a round. | _Round History screenshot pending_ |
-| Log Round | Enter the course, date, score and supporting statistics. | _Log Round screenshot pending_ |
-| Performance Insights (Insights tab) | Compare two five-round periods, review correlations and read practice suggestions. | _Performance Insights screenshot pending_ |
+The project combines my background in competitive golf with my interest in software engineering, data analytics, and sports technology.
 
-## Run locally
+## Application Preview
 
-Start in the repository root. Use Python 3.14.x (required by the backend), Node.js 22.12 or newer with npm, and a modern browser. Python's SQLite library must support STRICT tables (SQLite 3.37 or newer).
+### Performance Dashboard
 
-### Development mode (two servers)
+Track key performance indicators, visualize scoring trends, and filter historical performance.
 
-Run FastAPI on port 8000 and Vite on port 5173 for live updates. For single-server mode, follow the installation steps below through the pip install and npm ci commands, skip both server commands, then follow [Single-server production mode](#single-server-production-mode).
+<!-- Insert dashboard screenshot here -->
 
-#### Windows (PowerShell)
+### Round History
 
-Start the API in the first terminal. Calling the virtual environment's Python directly avoids needing to activate it.
+View, edit, and delete previously recorded golf rounds.
 
-```powershell
-cd backend
-py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -c requirements.lock -e ".[dev]"
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+<!-- Insert round history screenshot here -->
+
+### Log Round
+
+Record golf performance statistics through a validated submission form.
+
+<!-- Insert log round screenshot here -->
+
+### Performance Insights
+
+Explore statistical relationships, recent performance changes, and personalized practice recommendations.
+
+<!-- Insert performance insights screenshot here -->
+
+## Core Features
+
+### Round Management
+
+- Create, retrieve, update, and delete golf rounds.
+- Record scores, course information, putts, greens in regulation, fairways hit, and penalty strokes.
+- Validate user input through frontend and backend validation.
+- Persist historical records using SQLite.
+
+### Performance Analytics
+
+- Scoring average, best score, and worst score.
+- Average score relative to par.
+- Greens in regulation percentage.
+- Weighted fairway accuracy.
+- Average putts and penalty strokes.
+- Total rounds played.
+- Five-round rolling scoring averages.
+- Cumulative scoring averages.
+- Course, date range, and recent-round filtering.
+
+### Intelligent Performance Insights
+
+- Comparison of the latest five rounds against the previous five.
+- Pearson correlation analysis between performance statistics and scoring.
+- Personalized, rule-based practice recommendations.
+- Explicit handling of insufficient data and undefined correlations.
+- Transparent statistical methodology and limitations.
+
+### User Experience
+
+- Responsive dashboard.
+- Interactive data visualizations.
+- Automatic data synchronization after round modifications.
+- Loading, error, and empty states.
+- API connection monitoring.
+- Single-server application mode.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Styling | Tailwind CSS |
+| Data Visualization | Recharts |
+| Icons | Lucide React |
+| Backend | Python, FastAPI |
+| Data Validation | Pydantic |
+| Database | SQLite, SQL |
+| Statistical Analysis | Python statistics module |
+| Testing | Pytest, FastAPI TestClient |
+| Version Control | Git, GitHub |
+
+## System Architecture
+
+The application separates presentation, API communication, business logic, and database operations.
+
+In single-server mode, FastAPI serves both the compiled React frontend and the REST API.
+
+```mermaid
+flowchart TD
+    A[User Browser] --> B[FastAPI Server]
+    B --> C[Compiled React Frontend]
+    C --> D[REST API]
+    D --> E[Round Management]
+    D --> F[Performance Analytics]
+    D --> G[Performance Insights]
+    E --> H[Database Layer]
+    F --> H
+    G --> H
+    H --> I[(SQLite Database)]
 ```
 
-In a second terminal at the repository root, start the frontend.
+### Architecture Principles
 
-```powershell
-cd frontend
-npm.cmd ci
-npm.cmd run dev
+- Separation of concerns between frontend and backend.
+- Centralized business logic and data validation.
+- Parameterized SQL queries.
+- Persistent relational data storage.
+- Typed API contracts.
+- Modular and maintainable source code.
+- Minimal external dependencies.
+
+## Repository Structure
+
+```text
+golf-performance-analytics/
+├── backend/
+│   ├── main.py
+│   ├── analytics.py
+│   ├── insights.py
+│   ├── database.py
+│   ├── schemas.py
+│   ├── pyproject.toml
+│   └── tests/
+├── frontend/
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── Dashboard.tsx
+│   │   ├── Insights.tsx
+│   │   ├── TrendChart.tsx
+│   │   ├── RoundForm.tsx
+│   │   ├── RoundHistory.tsx
+│   │   ├── api.ts
+│   │   ├── types.ts
+│   │   ├── main.tsx
+│   │   └── index.css
+│   ├── package.json
+│   └── index.html
+├── .gitignore
+└── README.md
 ```
 
-#### macOS (Terminal)
+## Database Design
 
-Start the API in the first terminal.
+The application uses SQLite to persist historical 18-hole golf rounds.
+
+### Rounds Table
+
+| Field | Type | Description |
+|---|---|---|
+| id | INTEGER | Unique round identifier |
+| date | TEXT | Date played |
+| course_name | TEXT | Golf course name |
+| par | INTEGER | Course par |
+| score | INTEGER | Total strokes |
+| putts | INTEGER | Total putts |
+| fairway_hit | INTEGER | Fairways hit |
+| fairways_possible | INTEGER | Available fairways |
+| gir | INTEGER | Greens in regulation |
+| penalty_strokes | INTEGER | Total penalty strokes |
+
+Database constraints and Pydantic validation protect data integrity. Parameterized SQL queries are used to safely interact with the database.
+
+## REST API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/health` | Application health check |
+| GET | `/api/v1/rounds` | Retrieve all rounds |
+| GET | `/api/v1/rounds/{id}` | Retrieve a specific round |
+| POST | `/api/v1/rounds` | Create a round |
+| PUT | `/api/v1/rounds/{id}` | Update a round |
+| DELETE | `/api/v1/rounds/{id}` | Delete a round |
+| GET | `/api/v1/analytics/summary` | Performance summary |
+| GET | `/api/v1/analytics/trends` | Historical performance trends |
+| GET | `/api/v1/analytics/insights` | Statistical insights and recommendations |
+
+Interactive API documentation is available through Swagger UI at:
+
+http://localhost:8000/docs
+
+### Analytics Query Parameters
+
+The summary and trends endpoints support:
+
+| Parameter | Description |
+|---|---|
+| course_name | Filter by golf course |
+| start_date | Inclusive starting date |
+| end_date | Inclusive ending date |
+| last_n | Limit analysis to the most recent rounds |
+
+## Analytical Methodology
+
+### Score Relative to Par
+
+Normalizes scoring performance relative to the par of each golf course.
+
+```text
+Score to Par = Score - Course Par
+```
+
+### Greens in Regulation
+
+Measures the percentage of greens reached in regulation across recorded rounds.
+
+```text
+GIR (%) = Total GIR / Total Holes Played × 100
+```
+
+### Weighted Fairway Accuracy
+
+Calculates fairway accuracy using total fairways hit and total available fairways, accounting for differences in the number of available fairways across courses.
+
+```text
+Fairway Accuracy (%) =
+    Total Fairways Hit / Total Available Fairways × 100
+```
+
+### Five-Round Rolling Average
+
+Calculates the average score across the current round and up to four preceding rounds to reduce short-term fluctuations and highlight scoring trends.
+
+When fewer than five rounds are available, the calculation uses the available rounds.
+
+### Cumulative Scoring Average
+
+Calculates the average score across all rounds up to each chronological observation.
+
+### Recent Performance Comparison
+
+Compares the latest five rounds against the preceding five rounds across five performance metrics.
+
+At least ten recorded rounds are required.
+
+### Pearson Correlation
+
+Measures the strength and direction of linear relationships between score relative to par and:
+
+- Greens in regulation.
+- Fairway accuracy.
+- Putts.
+- Penalty strokes.
+
+Correlation coefficients range from -1 to +1.
+
+At least ten valid paired observations are required per metric. Undefined correlations and constant-valued variables are handled explicitly.
+
+### Practice Recommendations
+
+Recommendations are generated using recent performance changes and directionally appropriate correlations.
+
+Correlation-based recommendations require an absolute correlation coefficient of at least 0.5.
+
+This threshold is a heuristic rather than a test of statistical significance. Correlations are exploratory, do not establish causation, and should not be interpreted as predictions of future performance.
+
+## Getting Started
+
+### Prerequisites
+
+- Python
+- Node.js and npm
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/MannyNakatani/golf-performance-analytics.git
+cd golf-performance-analytics
+```
+
+### 2. Backend Setup
+
+Navigate to the backend directory.
 
 ```bash
 cd backend
-python3.14 -m venv .venv
-.venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m uvicorn main:app --reload
+python -m venv .venv
 ```
 
-The backend lock file was generated on Windows. The macOS command resolves the project and development dependencies from `pyproject.toml`.
-
-In a second terminal at the repository root, start the frontend.
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-Open [the dashboard](http://localhost:5173). Check [API health](http://127.0.0.1:8000/api/v1/health) or explore [interactive API documentation](http://127.0.0.1:8000/docs). The API initializes the table on startup. A fresh installation starts empty.
-
-For subsequent runs, repeat the directory changes and the Uvicorn and Vite startup commands. Use Ctrl+C in each terminal to stop the servers.
-
-### Single-server production mode
-
-After installing dependencies, stop any running development servers. From the repository root, build the frontend and start FastAPI in one terminal.
+Activate the virtual environment.
 
 **Windows (PowerShell)**
 
 ```powershell
-cd frontend
-npm.cmd run build
-cd ../backend
-.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\Activate.ps1
 ```
 
-**macOS**
+**macOS / Linux**
+
+```bash
+source .venv/bin/activate
+```
+
+Install the backend dependencies.
+
+```bash
+python -m pip install -e .
+```
+
+### 3. Frontend Setup
+
+From the project root:
+
+```bash
+cd frontend
+npm ci
+```
+
+## Running the Application
+
+### Single-Server Mode (Recommended)
+
+This mode serves the complete application through one FastAPI server.
+
+Build the frontend:
 
 ```bash
 cd frontend
 npm run build
-cd ../backend
-.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [http://localhost:8000](http://localhost:8000). FastAPI serves the compiled HTML at `/` and static files under `/assets/`. The production client calls `/api/v1/` on the same origin and ignores `VITE_API_BASE_URL`. [Swagger UI](http://localhost:8000/docs), [ReDoc](http://localhost:8000/redoc), [OpenAPI JSON](http://localhost:8000/openapi.json) and [health](http://localhost:8000/api/v1/health) remain available.
-
-For later starts, run only the Uvicorn command from `backend/`. Rebuild after frontend changes. Git ignores `frontend/dist/`, so build it on each fresh checkout. If the build is missing, `/` returns HTTP 503 with instructions while the API remains usable. Build the frontend and restart Uvicorn to register the assets directory.
-
-### Optional environment settings
-
-Defaults work without any environment files. For overrides, copy the corresponding `.env.example` to `.env` in the same directory and restart the affected server.
-
-| File | Variable | Default |
-| --- | --- | --- |
-| `backend/.env` | `CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` |
-| `frontend/.env` | `VITE_API_BASE_URL` (development only) | `http://127.0.0.1:8000` |
-
-Use a JSON array of browser origins for CORS. Vite requires port 5173 by default and stops if it is occupied. If you change the development API port, update the base URL and leave off `/api/v1`. Vite embeds client settings in the bundle, so keep secrets out of them.
-
-### Tests and build
-
-From `backend/`, run the pytest suite covering health, round operations, database constraints, analytics and insights. Database tests use temporary SQLite files.
-
-```powershell
-# Windows
-.\.venv\Scripts\python.exe -m pytest -q
-```
+Return to the project root, navigate to the backend directory, and activate the Python virtual environment.
 
 ```bash
-# macOS
-.venv/bin/python -m pytest -q
+cd ../backend
+python -m uvicorn main:app
 ```
 
-From `frontend/`, run the following checks (use `npm.cmd` in PowerShell). There is no frontend test script.
+Open the application:
 
-```sh
+**http://localhost:8000**
+
+No separate frontend development server is required.
+
+The SQLite database is initialized automatically when the backend starts.
+
+Frontend source code changes require a new production build.
+
+### Development Mode
+
+For active development, run the backend and frontend in separate terminals.
+
+**Terminal 1 — Backend**
+
+From the backend directory, with the virtual environment activated:
+
+```bash
+python -m uvicorn main:app --reload
+```
+
+**Terminal 2 — Frontend**
+
+From the frontend directory:
+
+```bash
+npm run dev
+```
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend | http://localhost:8000 |
+| Swagger UI | http://localhost:8000/docs |
+
+Development mode supports frontend hot reload and automatic backend reloading.
+
+## Environment Configuration
+
+The backend supports configurable CORS origins for local development.
+
+Example `backend/.env`:
+
+```env
+CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173"]
+```
+
+Example `frontend/.env`:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+Single-server mode uses same-origin API requests.
+
+Local environment files, databases, virtual environments, dependencies, and compiled frontend assets are excluded from version control.
+
+## Testing
+
+The backend includes 66 automated tests covering:
+
+- API health checks.
+- Round CRUD operations.
+- Request validation.
+- Database persistence.
+- Database constraints.
+- Performance summary calculations.
+- Historical scoring trends.
+- Statistical correlations.
+- Performance insights.
+- Insufficient-data handling.
+
+Run backend tests from the backend directory:
+
+```bash
+python -m pytest
+```
+
+Run frontend verification from the frontend directory:
+
+```bash
 npm run lint
 npm run build
 ```
 
-The build runs TypeScript checks and writes the Vite production bundle to `frontend/dist/`.
+Automated backend tests use isolated temporary databases to avoid modifying actual golf records.
 
-## Technology and architecture
+## Engineering Decisions
 
-React 19 and TypeScript render the interface. Tailwind CSS handles styling, Lucide supplies icons and Recharts draws the scoring chart. Vite serves and builds the client. Uvicorn runs FastAPI, Pydantic validates payloads, and Python's sqlite3 module executes parameterized queries.
+### SQLite Instead of PostgreSQL
 
-```mermaid
-flowchart LR
-    UI[React pages] --> Client[api.ts]
-    Client -->|HTTP / JSON| API[FastAPI routes]
-    API -->|Round operations| DB[database.py]
-    API --> Stats[analytics.py]
-    Stats -->|Summary and history queries| DB
-    API -->|Full round history| Rules[insights.py]
-    DB --> SQLite[(SQLite rounds)]
-```
+SQLite provides persistent relational storage without requiring a separate database server, reducing setup complexity for a single-user application.
 
-### Repository structure
+### Backend-Driven Analytics
 
-```text
-backend/
-  main.py                 Routes, settings, CORS and startup
-  schemas.py              Request and response models
-  database.py             SQLite schema, persistence and queries
-  analytics.py            Summaries and scoring trends
-  insights.py             Comparisons, correlations and practice rules
-  tests/                  pytest suite
-  pyproject.toml          Python dependencies and test configuration
-  requirements.lock       Windows dependency versions
-frontend/
-  src/
-    App.tsx               Navigation and application state
-    Dashboard.tsx         Filters and summary statistics
-    TrendChart.tsx        Scoring chart
-    RoundForm.tsx         Create and edit form
-    RoundHistory.tsx      Saved rounds
-    Insights.tsx          Comparisons and recommendations
-    api.ts, types.ts      HTTP requests and shared types
-  package.json            Dependencies and npm scripts
-  package-lock.json       Resolved npm dependencies
-  vite.config.ts          Build plugins and development server
-```
+Statistical calculations are performed in the backend rather than duplicated in the frontend. This centralizes analytical logic and maintains consistency across API responses.
 
-## Database design
+### Statistical Analysis Instead of Machine Learning
 
-Each row in the single STRICT `rounds` table in `backend/golf.db` represents one round. All input columns are required. The database generates the ID. Courses are stored as entered, so consistent spelling matters for filtering.
+A trained predictive model requires sufficient historical data for meaningful training and evaluation.
 
-| Column | SQLite type | Constraint or meaning |
-| --- | --- | --- |
-| `id` | INTEGER | Autoincrementing primary key |
-| `date` | TEXT | ISO calendar date, YYYY-MM-DD |
-| `course_name` | TEXT | Nonempty name |
-| `par`, `score` | INTEGER | Positive stroke counts |
-| `putts`, `penalty_strokes` | INTEGER | Nonnegative counts |
-| `fairway_hit`, `fairways_possible` | INTEGER | 0–18 each, hits cannot exceed opportunities |
-| `gir` | INTEGER | Greens in regulation, 0–18 |
+Given the limited initial dataset, this project deliberately uses transparent statistical methods and rule-based recommendations rather than introducing an unreliable machine learning model.
 
-## REST API
+### Single-Server Distribution
 
-All paths below are relative to `/api/v1`. Successful requests return HTTP 200 unless indicated. Missing round IDs return 404. Invalid payloads and invalid filter values return 422.
+Serving the compiled React frontend through FastAPI simplifies local application startup while preserving a separate development workflow.
 
-| Method | Path | Result |
-| --- | --- | --- |
-| GET | `/health` | Service name and health status |
-| POST | `/rounds` | 201, saved round with generated ID |
-| GET | `/rounds` | All rounds in ascending ID order |
-| GET | `/rounds/{round_id}` | One round |
-| PUT | `/rounds/{round_id}` | Replace all input fields and return the updated round |
-| DELETE | `/rounds/{round_id}` | 204, empty body |
-| GET | `/analytics/summary` | Round count, scoring statistics, averages, totals and percentages |
-| GET | `/analytics/trends` | Chronological round metrics with rolling and cumulative scores |
-| GET | `/analytics/insights` | Full-history correlations, recent comparisons, practice tips and methodology |
+## Known Limitations
 
-Example JSON body for POST or PUT
+- Designed for a single golfer.
+- Only supports 18-hole rounds.
+- No authentication or multi-user accounts.
+- Insights analyze the complete round history independently of dashboard filters.
+- Small datasets may produce unstable statistical correlations.
+- Recommendations are exploratory and do not establish causation.
+- No trained predictive machine learning model.
+- Local deployment rather than a publicly hosted production service.
 
-```json
-{
-  "date": "2026-05-12",
-  "course_name": "Example Course",
-  "par": 72,
-  "score": 85,
-  "putts": 33,
-  "fairway_hit": 8,
-  "fairways_possible": 14,
-  "gir": 7,
-  "penalty_strokes": 2
-}
-```
+## Future Improvements
 
-Summary and trends accept optional `course_name` (exact match), `start_date` and `end_date` (inclusive ISO dates), and `last_n` (positive integer). The end date cannot precede the start date. The API applies course and date filters first, then takes the newest N matches by date and ID. Trends display those matches oldest first. Dashboard filters do not affect Insights.
+- Shot-level performance tracking.
+- Strokes gained analysis.
+- Tournament and practice-round comparisons.
+- CSV import and export.
+- Multi-user support and authentication.
+- Predictive scoring models with sufficient training data.
+- Cloud deployment and database migration.
 
-## How the statistics work
+## Author
 
-- **Scoring.** Score to par is score minus par. The example above is +13. The summary reports mean score, best (lowest), worst (highest), range, mean score to par, putts and penalties. An empty selection returns zero rounds and null aggregates.
-- **Five-round rolling average.** Each point averages the current gross score and up to four preceding scores in the selected history. The first four points use only available scores. The cumulative average includes every selected score through that point.
-- **Greens in regulation (GIR).** Divide total greens reached in regulation by 18 times the number of rounds and multiply by 100.
-- **Weighted fairway accuracy.** Divide total hits by total opportunities and multiply by 100. For 7 of 14 and 4 of 4, the combined result is 11 of 18 (61.11%). Each opportunity carries equal weight. A period with no opportunities has no defined percentage.
+**Manato Nakatani**
 
-### Pearson correlation
-
-Insights pairs each round's score to par with each of four metrics separately. Pearson's *r* measures linear association. For each pair, subtract each variable's mean from its value. Call these deviations dx and dy. The coefficient is `sum(dx × dy) / sqrt(sum(dx²) × sum(dy²))`.
-
-Values range from −1 to +1. A negative value for GIR means higher GIR tends to accompany lower scores relative to par. A positive value for putts means more putts tend to accompany higher scores relative to par. Values near zero indicate little linear association.
-
-Each valid round contributes one pair per metric. Fairway correlation uses per-round percentages and skips rounds with zero opportunities only for that metric. The API requires at least 10 valid pairs and variation in both series. It returns a null coefficient with a status for insufficient, constant or undefined data.
-
-### How practice suggestions are selected
-
-After 10 rounds, Insights compares the latest five with the preceding five. It subtracts the previous period from the latest using unrounded period values, then rounds the difference to two decimals. Score to par provides context. Each practice metric can generate one tip.
-
-| Metric | Recent decline | Correlation fallback | Practice focus |
-| --- | --- | --- | --- |
-| GIR | Lower percentage | r ≤ −0.50 | Aim approaches at the center of the green |
-| Fairway accuracy | Lower percentage | r ≤ −0.50 | Narrow the tee-shot target corridor |
-| Putts | Higher average | r ≥ 0.50 | Lag putting from three distances |
-| Penalty strokes | Higher average | r ≥ 0.50 | Review penalty holes for safer targets |
-
-A decline in the rounded difference takes priority. Percentage changes use percentage points. If a metric has no decline or its comparison is unavailable, the rule checks its full-history correlation **before rounding**. A displayed 0.50 can therefore fall short of the threshold. If neither rule fires for any metric, the app reports no clear priority.
-
-## Known limitations
-
-- One local database holds all rounds. There are no user accounts or access controls. Keep the API on a trusted local machine.
-- The calculations assume 18 holes. Score to par does not adjust for course difficulty, tees or playing conditions.
-- Small samples and outliers can distort correlations. The rules do not test statistical significance, establish causation or estimate the strokes a practice change would save.
-
-## Potential improvements
-
-- Add automated frontend tests for filters and round editing.
-- Support nine-hole rounds with appropriate denominators.
-- Add data export for backups and independent analysis.
+Developed as a software engineering portfolio project combining competitive golf experience, full-stack development, and statistical performance analysis.
